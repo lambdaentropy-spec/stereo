@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Theme: "Signal". Warm near-black surfaces, one cool accent.
+   Rationale and the full two-pass design process live in .ai/design-notes.md.
+   This app is dark-only by design; there is no light theme to maintain.
+--------------------------------------------------------------------------- */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* app-specific surfaces beyond the shadcn set */
+  --color-surface-raised: var(--surface-raised);
+  --color-rail: var(--rail);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-heading: var(--font-inter);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* surfaces: three warm steps, depth from steps + hairlines, never shadows */
+  --background: #141312;
+  --surface-raised: #232019;
+  --card: #1b1917;
+  --popover: #1b1917;
+  --muted: #1b1917;
+  --secondary: #232019;
+  --accent: #232019; /* shadcn's "accent" is the hover surface, not the brand accent */
+
+  /* content */
+  --foreground: #ede7db;
+  --card-foreground: #ede7db;
+  --popover-foreground: #ede7db;
+  --secondary-foreground: #ede7db;
+  --accent-foreground: #ede7db;
+  --muted-foreground: #a39b8c;
+
+  /* brand accent: muted teal, used sparingly */
+  --primary: #4fa396;
+  --primary-foreground: #0e1614;
+  --rail: #3a746b;
+  --ring: #4fa396;
+
+  /* a true red, deliberately not coral */
+  --destructive: #c4483c;
+  --destructive-foreground: #f7ece9;
+
+  /* hairlines */
+  --border: #2a2622;
+  --input: #2a2622;
+
+  --radius: 0.25rem;
+
+  --sidebar: #1b1917;
+  --sidebar-foreground: #ede7db;
+  --sidebar-primary: #4fa396;
+  --sidebar-primary-foreground: #0e1614;
+  --sidebar-accent: #232019;
+  --sidebar-accent-foreground: #ede7db;
+  --sidebar-border: #2a2622;
+  --sidebar-ring: #4fa396;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Keyboard focus must always be visible. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Composer focus.
+
+   The app-wide 2px ring is right for buttons and links but far too loud around
+   the box the reader spends the whole session typing in. This is a hairline
+   that barely lifts, plus a glow low enough to register as warmth rather than
+   as a highlight.
+--------------------------------------------------------------------------- */
+
+.composer {
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.composer:focus-within {
+  border-color: #34302a;
+  box-shadow: 0 0 18px -6px rgb(79 163 150 / 0.22);
+}
+
+/* The jump-to-latest button borrows the composer's glow so the two floating
+   surfaces read as the same material. */
+.pinned-glow {
+  box-shadow: 0 0 18px -6px rgb(79 163 150 / 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+   Code highlighting (rehype-highlight / highlight.js class names).
+   Derived from the theme rather than a stock highlight.js stylesheet: teal
+   carries structure, sand carries literals, everything else stays quiet.
+--------------------------------------------------------------------------- */
+
+.hljs {
+  color: var(--foreground);
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #8a8172;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-operator,
+.hljs-tag,
+.hljs-name,
+.hljs-doctag {
+  color: #4fa396;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-template-string,
+.hljs-addition {
+  color: #c2a878;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-built_in,
+.hljs-type,
+.hljs-symbol,
+.hljs-bullet {
+  color: #7fa8c9;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_,
+.hljs-section,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable {
+  color: var(--foreground);
+}
+
+.hljs-meta,
+.hljs-punctuation,
+.hljs-params {
+  color: var(--muted-foreground);
+}
+
+.hljs-deletion {
+  color: var(--destructive);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

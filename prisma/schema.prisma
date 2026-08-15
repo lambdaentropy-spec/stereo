@@ -1,0 +1,142 @@
+// Schema for Stereo.
+// Auth.js models (User/Account/Session/VerificationToken) follow the official
+// Prisma adapter schema. Conversation/Message are the app's own.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Auth.js
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+
+  accounts      Account[]
+  sessions      Session[]
+  conversations Conversation[]
+  systemPrompts SystemPrompt[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// App
+// ---------------------------------------------------------------------------
+
+enum Role {
+  user
+  assistant
+}
+
+/// A reusable set of instructions. Selected per conversation rather than per
+/// model, so both halves of a comparison run against the same instructions;
+/// otherwise the two columns aren't measuring the same thing.
+model SystemPrompt {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([userId, updatedAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Null means no system prompt. Deleting a preset clears the reference rather
+  // than taking the conversation with it.
+  systemPromptId String?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  systemPrompt SystemPrompt? @relation(fields: [systemPromptId], references: [id], onDelete: SetNull)
+  messages     Message[]
+
+  // sidebar query: this user's conversations, most recently touched first
+  @@index([userId, updatedAt])
+  @@index([systemPromptId])
+}
+
+model Message {
+  id             String @id @default(cuid())
+  conversationId String
+  role           Role
+  content        String
+
+  // null for user messages; set for assistant messages
+  provider   String?
+  model      String?
+  tokenCount Int?
+
+  // Set when this assistant message was one of two parallel answers to a single
+  // prompt. Two messages sharing a group id render as the compare view's columns.
+  comparisonGroupId String?
+
+  createdAt DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([comparisonGroupId])
+}
